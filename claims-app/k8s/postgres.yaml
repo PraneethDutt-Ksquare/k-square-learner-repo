@@ -1,9 +1,16 @@
-# Postgres for Day 1. This file is complete: read it, you do not need to change it.
-#
-# Its data lives inside the pod (emptyDir), so deleting the pod deletes the
-# claims. That is on purpose: you will see it happen, and we fix it on Days 2 and 4.
 
-# The Deployment: "keep 1 copy of Postgres running".
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -12,11 +19,11 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: postgres          # manage the pods that carry this label
+      app: postgres
   template:
     metadata:
       labels:
-        app: postgres        # every pod made from this template gets the label
+        app: postgres
     spec:
       containers:
         - name: postgres
@@ -26,7 +33,7 @@ spec:
               value: claims
             - name: POSTGRES_DB
               value: claims
-            - name: POSTGRES_PASSWORD      # read from the Secret in config.yaml
+            - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: claimdesk-secret
@@ -38,9 +45,9 @@ spec:
               mountPath: /var/lib/postgresql/data
       volumes:
         - name: data
-          emptyDir: {}        # storage that lives and dies with the pod
+          persistentVolumeClaim:
+            claimName: postgres-pvc
 ---
-# The Service: one fixed name, "postgres", that the app uses to reach the database.
 apiVersion: v1
 kind: Service
 metadata:

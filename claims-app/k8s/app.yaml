@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: claimdesk
-          image: 923788823755.dkr.ecr.ap-south-2.amazonaws.com/dev/claimdesk:latest
+          image: praneethdutt/claimdesk:v1
           ports:
             - containerPort: 8000
           env:

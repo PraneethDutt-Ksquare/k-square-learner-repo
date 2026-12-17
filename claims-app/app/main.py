@@ -76,18 +76,15 @@ def create_claim(claim: ClaimIn):
 @app.get("/claims", response_model=list[Claim])
 def list_claims(limit: int = 50):
     with get_conn() as conn:
-        return conn.execute("SELECT * FROM claims ORDER BY id DESC LIMIT %s", (limit,)).fetchall()
+        rows = conn.execute(
+            "SELECT * FROM claims ORDER BY id DESC LIMIT %s",
+            (limit,)
+        ).fetchall()
 
-
-@app.get("/claims/{claim_id}", response_model=Claim)
-def get_claim(claim_id: int):
-    with get_conn() as conn:
-        row = conn.execute("SELECT * FROM claims WHERE id = %s", (claim_id,)).fetchone()
-    if row is None:
-        raise HTTPException(status_code=404, detail="Claim not found")
-    return row
-
-
+    return [
+        {**row, "description": (row["description"] or "").lower()}
+        for row in rows
+    ]
 @app.post("/admin/crash", include_in_schema=False)
 def crash():
     """Demo only: stops the process so the class can watch it being restarted."""
